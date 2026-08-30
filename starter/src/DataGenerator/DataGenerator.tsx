@@ -203,16 +203,18 @@ function handleGenerate(type : downloadType, mem_num : number, member_info : str
             var usual_giving : number[] = [giving_amount[0]];
 
             for(var i = 0; i < giving.length; ++i){
-                if(giving_is_usual[i] || giving_amount[i] >= 200){ //sets usual giving amount
+                if(giving_is_usual[i]){ //sets usual giving amount
                     const RAND_USUAL_CURVE : number = Math.floor(Math.random() * 99);
                     if(RAND_USUAL_CURVE < 90){ //90% of $10-$100
                         usual_giving[i] = Math.random() * 90 + 10;
                     } else { //10% of $100-$300
                         usual_giving[i] = Math.random() * 200 + 100;
                     }
+                } 
+                if(i < giving.length - 1){
                     giving_is_usual.push(Math.floor(Math.random() * 9) >= 5);
                     usual_giving.push(giving_amount[i]);
-                } 
+                }
                 giving[i].push(`$${giving_amount[i].toFixed(2)}`);
                 giving[i].push(String(giving_is_usual[i]));
             }
