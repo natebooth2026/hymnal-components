@@ -21,7 +21,7 @@ function createCSVLines(type : downloadType, data2D : string[][]) : string[] {
     switch(type){
     case downloadType.MEMBER:
         var CSVHeaders : string = "";
-        for(var i = 0; i < CSV_HEADERS.members.length - 1; i++){
+        for(var i = 0; i < CSV_HEADERS.members.length - 1; ++i){
             CSVHeaders += CSV_HEADERS.members[i];
             CSVHeaders += ',';
         }
@@ -31,7 +31,7 @@ function createCSVLines(type : downloadType, data2D : string[][]) : string[] {
         break;
     case downloadType.GIVING:
         var CSVHeaders : string = "";
-        for(var i = 0; i < CSV_HEADERS.giving.length - 1; i++){
+        for(var i = 0; i < CSV_HEADERS.giving.length - 1; ++i){
             CSVHeaders += CSV_HEADERS.giving[i];
             CSVHeaders += ',';
         }
@@ -41,7 +41,7 @@ function createCSVLines(type : downloadType, data2D : string[][]) : string[] {
         break;
     case downloadType.ATTENDANCE:
         var CSVHeaders : string = "";
-        for(var i = 0; i < CSV_HEADERS.attendance.length - 1; i++){
+        for(var i = 0; i < CSV_HEADERS.attendance.length - 1; ++i){
             CSVHeaders += CSV_HEADERS.attendance[i];
             CSVHeaders += ',';
         }
@@ -52,8 +52,8 @@ function createCSVLines(type : downloadType, data2D : string[][]) : string[] {
 
     //data
     var CSVDataHolder : string = "";
-    for(var i = 0; i < data2D.length; i++){
-        for(var j = 0; j < data2D[i].length - 1; j++){
+    for(var i = 0; i < data2D.length; ++i){
+        for(var j = 0; j < data2D[i].length - 1; ++j){
             CSVDataHolder += data2D[i][j];
             CSVDataHolder += ',';
         }
@@ -84,18 +84,18 @@ function handleGenerate(type : downloadType, mem_num : number, member_info : str
 
             //adding member names if > 40 members requested
             if(first_shuffle.length < mem_num){
-                for(var i = first_shuffle.length; i < mem_num; i++){
+                for(var i = first_shuffle.length; i < mem_num; ++i){
                     first_shuffle.push(first_shuffle[Math.floor(Math.random() * (first_shuffle.length - 1))]);
                 }
             }
             if(last_shuffle.length < mem_num){
-                for(var i = last_shuffle.length; i < mem_num; i++){
+                for(var i = last_shuffle.length; i < mem_num; ++i){
                     last_shuffle.push(last_shuffle[Math.floor(Math.random() * (last_shuffle.length - 1))]);
                 }
             }
 
             //creating sharable inital member data
-            for(var i = 0; i < mem_num; i++){
+            for(var i = 0; i < mem_num; ++i){
                 if(first_shuffle[i].includes(',') || last_shuffle[i].includes(',')){
                     const FULL_NAME = first_shuffle[i] + " " + last_shuffle[i];
                     new_members.push([`"${FULL_NAME}"`]);
@@ -105,7 +105,7 @@ function handleGenerate(type : downloadType, mem_num : number, member_info : str
             }
 
             //creating inital members for members list
-            for(var i = 0; i < mem_num; i++){
+            for(var i = 0; i < mem_num; ++i){
                 if(!first_shuffle[i].includes(",") && !last_shuffle[i].includes(",")){ //neither have commas
                     members.push([first_shuffle[i], last_shuffle[i]]);
                 } else if (!first_shuffle[i].includes(",")){                        //first name has comma(s)
@@ -123,7 +123,7 @@ function handleGenerate(type : downloadType, mem_num : number, member_info : str
             const email_last : string[] = last_shuffle.map(s => s.replace(/[^a-zA-Z]/g, ""));
 
             //crafting and adding emails to each member
-            for(var i = 0; i < mem_num; i++){
+            for(var i = 0; i < mem_num; ++i){
                 //email address generation, sometimes skipped
                 const GENERATE_EMAIL : boolean = (Math.floor(Math.random() * 99)) > 15;
                 if(GENERATE_EMAIL){
@@ -141,7 +141,7 @@ function handleGenerate(type : downloadType, mem_num : number, member_info : str
             }
 
             //adding random phone numbers, cities, states, active statuses, and active since dates
-            for(var i = 0; i < mem_num; i++){
+            for(var i = 0; i < mem_num; ++i){
                 //phone number
                 const RAND_NUM : number = Math.floor(Math.random() * 9999);
                 const RAND_NUM_STR : string = String(RAND_NUM);
@@ -178,18 +178,56 @@ function handleGenerate(type : downloadType, mem_num : number, member_info : str
             break;
         case downloadType.GIVING:
             //inserting member names and emails
-            for(var i = 0; i < member_info.length; i++){
+            for(var i = 0; i < member_info.length; ++i){
                 giving.push([member_info[i][0], member_info[i][1]]);
             }
+
+            //non-uniform random giving amount
+            var RAND_GIVE_CURVE : number = Math.floor(Math.random() * 99);
+            var giving_amount : number[] = [0];
+            for(var i = 0; i < giving.length; ++i){
+                if(RAND_GIVE_CURVE < 70){  //70% chance of $10-$100
+                    giving_amount[i] = Math.random() * 90 + 10;
+                } else if (RAND_GIVE_CURVE < 95){ //25% chance of $100-$300
+                    giving_amount[i] = Math.random() * 200 + 100;
+                } else { //5% chance of $500-$2000
+                    giving_amount[i] = Math.random() * 1500 + 500;
+                }
+                if(i < giving.length - 1) giving_amount.push(0);
+                RAND_GIVE_CURVE = Math.floor(Math.random() * 99);
+            }
+            
+
+            //usual giving random choice and inital giving push
+            var giving_is_usual : boolean[] = [Math.floor(Math.random() * 9) >= 5];
+            var usual_giving : number[] = [giving_amount[0]];
+
+            for(var i = 0; i < giving.length; ++i){
+                if(giving_is_usual[i] || giving_amount[i] >= 200){ //sets usual giving amount
+                    const RAND_USUAL_CURVE : number = Math.floor(Math.random() * 99);
+                    if(RAND_USUAL_CURVE < 90){ //90% of $10-$100
+                        usual_giving[i] = Math.random() * 90 + 10;
+                    } else { //10% of $100-$300
+                        usual_giving[i] = Math.random() * 200 + 100;
+                    }
+                    giving_is_usual.push(Math.floor(Math.random() * 9) >= 5);
+                    usual_giving.push(giving_amount[i]);
+                } 
+                giving[i].push(`$${giving_amount[i].toFixed(2)}`);
+                giving[i].push(String(giving_is_usual[i]));
+            }
+            
+            //random (start) date and additional giving until today
+
             break;
         case downloadType.ATTENDANCE:
             //inserting member names and emails
-            for(var i = 0; i < member_info.length; i++){
+            for(var i = 0; i < member_info.length; ++i){
                 attendance.push([member_info[i][0], member_info[i][1]]);
             }
 
             //picking random Wednesday or Sunday and then a service type
-            for(var i = 0; i < attendance.length; i++){
+            for(var i = 0; i < attendance.length; ++i){
                 const DAY_MODIFIER : number = Math.floor(Math.random() * 2900); //random day
                 const TODAY : Date = new Date();
                 var day : Date = subDays(TODAY, DAY_MODIFIER);
@@ -285,14 +323,14 @@ function handleDownload(type : downloadType, data : string[]) : downloadType {
 function PreviewTables({data} : {data : string[][]}) : JSX.Element {
     var HTMLHolder : string = "";
 
-    for(var i = 0; i < data.length; i++){ 
+    for(var i = 0; i < data.length; ++i){ 
         HTMLHolder += `<table className = \"preview-table\" id = \"preview-table-${i}\">
                        <thead className = \"preview-table-header\" id = \"preview-table-${i}-header\">
                        <tr className = \"preview-table-header-row\" id = \"preview-table-${i}-header\">`;
 
         const HEADERS : string[] = data[i][1].split(","); //starts at 1 to ignore Excel formatting header
 
-        for(var j = 0; j < HEADERS.length; j++){
+        for(var j = 0; j < HEADERS.length; ++j){
             HTMLHolder += `<th className = \"preview-table-header-row-element\" id = \"preview-table-${i}-header-row-element-${j}\">${HEADERS[j]}</th>`
         }
         HTMLHolder += `</tr></thead><tbody className = \"preview-table-body\" id = \"preview-table-${i}-body\">`
@@ -300,15 +338,15 @@ function PreviewTables({data} : {data : string[][]}) : JSX.Element {
         //split up of data line
         const DATA_PER_LINE : string[] = data[i][2].split("\n");
         var DATA : string[][] = [];
-        for(var j = 0; j < DATA_PER_LINE.length; j++){
+        for(var j = 0; j < DATA_PER_LINE.length; ++j){
             DATA.push(DATA_PER_LINE[j].split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/g));
         }
 
         const SMALLER : number = DATA.length < 10 ? DATA.length : 10;
         console.log(SMALLER);
-        for(var j = 0; j < SMALLER; j++){
+        for(var j = 0; j < SMALLER; ++j){
             HTMLHolder += `<tr className = \"preview-table-body-row\" id = \"preview-table-${i}-body-row-${j}\">`
-            for(var k = 0; k < DATA[j].length; k++){
+            for(var k = 0; k < DATA[j].length; ++k){
                 if(DATA[j][k].includes("\"")) DATA[j][k] = String(DATA[j][k].match(/[^"]+/)); //removes quotation marks from preview data
                 HTMLHolder += `<td className = \"preview-table-body-row-element\" id = \"preview-table-${i}-body-row-${j}-element-${k}\">${DATA[j][k]}</td>`
             }
