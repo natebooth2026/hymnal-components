@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CSV_HEADERS } from "../data/sample-data";
 import { subDays, format, addDays } from "date-fns";
+import { subDaysWithOptions } from "date-fns/fp";
 
 const MIN_VAL : number = 5;
 const MAX_VAL : number = 1000;
@@ -220,6 +221,41 @@ function handleGenerate(type : downloadType, mem_num : number, member_info : str
             }
             
             //random (start) date and additional giving until today
+            var DAY_MODIFIER : number = Math.floor(Math.random() * 183);
+            var IDX : number = 0;
+            var STORED_IDX : number = -1;
+            while(IDX < giving.length){
+                giving[IDX].push(format(subDays(new Date(), DAY_MODIFIER), 'yyyy-MM-dd'));
+                if(giving_is_usual[IDX] && DAY_MODIFIER >= 0){
+                    var WEEK_MODIFER = Math.floor(Math.random() * 22) + 4; //at least 4 weeks up to 26 weeks
+                    while(DAY_MODIFIER >= 0 && WEEK_MODIFER >= 0){
+                        --WEEK_MODIFER;
+                        const ON_SUNDAY_CHANCE : number = Math.floor(Math.random() * 99);
+                        var CURRENT_DAY : Date = subDays(new Date(), DAY_MODIFIER);
+                        if(ON_SUNDAY_CHANCE <= 94 && CURRENT_DAY.getDay() != 0){
+                            DAY_MODIFIER -= (7 - CURRENT_DAY.getDay());
+                            if(DAY_MODIFIER < 0) break;
+                            CURRENT_DAY = subDays(new Date(), DAY_MODIFIER);
+
+                        } else if (ON_SUNDAY_CHANCE >= 95 && CURRENT_DAY.getDay() == 0){
+                            ++WEEK_MODIFER;
+                            DAY_MODIFIER -= Math.floor(Math.random() * 5);
+                            if(DAY_MODIFIER < 0) break;
+                            CURRENT_DAY = subDays(new Date(), DAY_MODIFIER);
+                        } 
+                        if(STORED_IDX == -1) STORED_IDX = IDX;
+                        giving.splice(IDX, 0, [giving[IDX][0], giving[IDX][1], `$${usual_giving[STORED_IDX].toFixed(2)}`]);
+                        const temp : string[] = giving[IDX+1];
+                        giving[IDX+1] = giving[IDX];
+                        giving[IDX] = temp;
+                        ++IDX; //move to new spliced-in element
+                        giving[IDX].push(format(CURRENT_DAY, 'yyyy-MM-dd'));
+                        DAY_MODIFIER -= 7;
+                    }
+                } 
+                DAY_MODIFIER = Math.floor(Math.random() * 2900);
+                ++IDX;
+            }
 
             break;
         case downloadType.ATTENDANCE:
