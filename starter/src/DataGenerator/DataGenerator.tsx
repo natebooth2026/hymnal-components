@@ -217,7 +217,7 @@ function handleGenerate(type : downloadType, mem_num : number, member_info : str
                     usual_giving.push(giving_amount[i]);
                 }
                 giving[i].push(`$${giving_amount[i].toFixed(2)}`);
-                giving[i].push(String(giving_is_usual[i]));
+                //giving[i].push(String(giving_is_usual[i]));
             }
             
             //random (start) date and additional giving until today
@@ -226,6 +226,8 @@ function handleGenerate(type : downloadType, mem_num : number, member_info : str
             var STORED_IDX : number = -1;
             while(IDX < giving.length){
                 giving[IDX].push(format(subDays(new Date(), DAY_MODIFIER), 'yyyy-MM-dd'));
+                giving[IDX].push('DEBUG'); //fund name placeholder; DEBUG
+                giving[IDX].push('Online');
                 if(giving_is_usual[IDX] && DAY_MODIFIER >= 0){
                     var WEEK_MODIFER = Math.floor(Math.random() * 22) + 4; //at least 4 weeks up to 26 weeks
                     while(DAY_MODIFIER >= 0 && WEEK_MODIFER >= 0){
@@ -250,13 +252,15 @@ function handleGenerate(type : downloadType, mem_num : number, member_info : str
                         giving[IDX] = temp;
                         ++IDX; //move to new spliced-in element
                         giving[IDX].push(format(CURRENT_DAY, 'yyyy-MM-dd'));
+                        giving[IDX].push('DEBUG'); //fund name placeholder; DEBUG
+                        giving[IDX].push('Online');
                         DAY_MODIFIER -= 7;
                     }
-                } 
+                }
                 DAY_MODIFIER = Math.floor(Math.random() * 2900);
                 ++IDX;
             }
-
+        
             break;
         case downloadType.ATTENDANCE:
             //inserting member names and emails
